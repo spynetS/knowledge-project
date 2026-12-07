@@ -19,3 +19,39 @@
 # The example adapter uses canPerformOperation; you may adapt its vocabulary.
 # Do not assert capability links directly on M1-M6. Those triples must be
 # entailed from each machine's type and your OWL axioms.
+
+
+:ProductionJob a owl:Class .
+
+
+:Workstation a owl:Class .
+
+:Machine a owl:Class .
+
+:DrillingMachine a owl:Class ;
+    rdfs:subClassOf :Machine .
+
+:MultiPurposeMachine a owl:Class ;
+    rdfs:subClassOf :Machine .
+
+:MillingMachine a owl:Class ;
+    rdfs:subClassOf :Machine .
+
+:AssemblyMachine a owl:Class ;
+    rdfs:subClassOf :Machine .
+
+:InspectionMachine a owl:Class ;
+    rdfs:subClassOf :Machine .
+
+:Product a owl:Class .
+
+:ProductA a owl:Class ;
+    rdfs:subClassOf :Product .
+
+:ProductB a owl:Class ;
+    rdfs:subClassOf :Product .
+
+:ProductC a owl:Class ;
+    rdfs:subClassOf :Product .
+
+
