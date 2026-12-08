@@ -23,12 +23,11 @@
 
 :ProductionJob a owl:Class .
 
-
 :Workstation a owl:Class .
 
 :Machine a owl:Class .
 
-:DrillingMachine a owl:Class ;
+:DrillingMachine a :Machine ;
     rdfs:subClassOf :Machine .
 
 :MultiPurposeMachine a owl:Class ;
@@ -45,13 +44,62 @@
 
 :Product a owl:Class .
 
-:ProductA a owl:Class ;
-    rdfs:subClassOf :Product .
+:ProductA a :Product .
+:ProductB a :Product .
+:ProductC a :Product .
 
-:ProductB a owl:Class ;
-    rdfs:subClassOf :Product .
+:WS1 a :Workstation .
+:WS2 a :Workstation .
+:WS3 a :Workstation .
 
-:ProductC a owl:Class ;
-    rdfs:subClassOf :Product .
+:MachineState a owl:Class .
+:ProductionJobState a owl:Class .
+
+:machineState a owl:ObjectProperty ;
+    rdfs:domain :Machine ;
+    rdfs:range :MachineState .
+
+:productionJobState a owl:ObjectProperty ;
+    rdfs:domain :ProductionJob ;
+    rdfs:range :ProductionJobState.
+
+
+# A production step is a step in a production job
+# it has a next task if it has one else its done
+:ProductionStep a owl:Class .
+
+
+# A Operation is a thing that can be done to a product
+# machines can do tasks
+:Operation a owl:Class .
+
+# Workstations have machines
+:hasMachine a owl:ObjectProperty ;
+    rdfs:domain :Workstation ;
+    rdfs:range :Machine .
+
+
+
+:nextOperation a owl:ObjectProperty ;
+    rdfs:domain :ProductionStep ;
+    rdfs:rage :ProductionStep .
+
+
+:doOperation a owl:ObjectProperty ;
+    rdfs:domain :ProductionStep ;
+    rdfs:rage :Operation .
+
+
+# the first step of a production job
+:firstStep a owl:ObjectProperty ;
+    rdfs:domain :ProductionJob ;
+    rdfs:rage :ProductionStep .
+
+
+# machine can do a task
+:performOperation a owl:ObjectProperty ;
+    rdfs:domain :Machine ;
+    rdfs:range :Operation .
+
 
 
