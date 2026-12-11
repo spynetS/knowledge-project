@@ -49,7 +49,7 @@ class DigitalTwin:
             print("setting sensor", value['sensor'])
             self.graph.add((m, EX.hasSensor, EX[value['sensor']]))
             print("setting state", value['state'])
-            self.graph.add((m, EX.hasState, EX[value['state']]))
+            self.graph.add((m, EX.hasState, Literal(value['state'])))
 
             # skipping workstation and type because they are set in the ontology
             if value['job']:
@@ -59,7 +59,7 @@ class DigitalTwin:
         for key in snapshot['products']:
             value = snapshot['products'][key]
             m = EX[value['id']]
-            self.remeber(m)
+            self.remember(m)
             self.graph.add((m, RDF.type, EX[value["product_type"]]))
             
         for key in snapshot['jobs']:

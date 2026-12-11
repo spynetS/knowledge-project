@@ -41,7 +41,7 @@
     rdfs:subClassOf :Machine ,
     [ a owl:Restriction ;
     owl:onProperty :canPerformOperation ;
-    owl:hasValue :Drilling
+    owl:hasValue :Milling
     ] .
 
 :MultiPurposeMachine a owl:Class ;
@@ -58,7 +58,7 @@
     rdfs:subClassOf :Machine ,
     [ a owl:Restriction ;
     owl:onProperty :canPerformOperation ;
-    owl:hasValue :Milling
+    owl:hasValue :Assembly
     ] .
 
 :InspectionMachine a owl:Class ;
@@ -92,9 +92,9 @@
 
 
 # ObjectProperties
-:hasState a owl:ObjectProperty ;
+:hasState a owl:DatatypeProperty ;
     rdfs:domain :Machine ;
-    rdfs:range :MachineState .
+    rdfs:range xsd:string .
 
 
 # Workstations have machines
@@ -124,22 +124,17 @@
     rdfs:domain :ProductionJob ;
     rdfs:range :Product .
 
-
-:producesProduct a owl:ObjectProperty ;
-    rdfs:domain :ProductionJob ;
-    rdfs:range :Product .
-
 :requiredOperation a owl:ObjectProperty ;
     rdfs:domain :ProductionJob ;
     rdfs:range :Operation .
 
 :assignedTo a owl:ObjectProperty ;
     rdfs:domain :ProductionJob ;
-    rdf:range :Machine .
+    rdfs:range :Machine .
 
 :hasJob a owl:ObjectProperty ;
     rdfs:domain :Machine ;
-    rdf:range :ProductionJob ;
+    rdfs:range :ProductionJob ;
     owl:inverseOf :assignedTo .
 
 # SENSORS
@@ -170,7 +165,7 @@
     rdfs:range xsd:string .
 
 # the tick
-:observedAt a owl:DataTypeProperty ;
+:observedAt a owl:DatatypeProperty ;
     rdfs:domain :SensorObservation ;
     rdfs:range xsd:integer .
 
@@ -214,4 +209,3 @@
 :Waiting a :ProductionJobState .
 :Processing a :ProductionJobState .
 :Completed a :ProductionJobState .
-:ProductA1 a :ProductA .
