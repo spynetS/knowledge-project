@@ -54,7 +54,6 @@
     owl:hasValue :Milling
     ] .
 
-
 :AssemblyMachine a owl:Class ;
     rdfs:subClassOf :Machine ,
     [ a owl:Restriction ;
@@ -70,12 +69,23 @@
     ] .
 
 :Product a owl:Class .
-
-:Sensor a owl:Class .
-
+:ProductA a owl:Class ;
+    rdfs:subClassOf :Product  .
+:ProductB a owl:Class ;
+    rdfs:subClassOf :Product  .
+:ProductC a owl:Class ;
+    rdfs:subClassOf :Product  .
 # A Operation is a thing that can be done to a product
 # machines can do tasks
 :Operation a owl:Class .
+
+
+:Sensor a owl:Class .
+
+:Observation a owl:Class .
+:SensorObservation a owl:Class ;
+    rdfs:subClassOf :Observation .
+
 
 :MachineState a owl:Class .
 :ProductionJobState a owl:Class .
@@ -109,6 +119,12 @@
     rdfs:domain :ProductionJob ;
     rdfs:range :ProductionJobState.
 
+
+:producesProduct a owl:ObjectProperty ;
+    rdfs:domain :ProductionJob ;
+    rdfs:range :Product .
+
+
 :producesProduct a owl:ObjectProperty ;
     rdfs:domain :ProductionJob ;
     rdfs:range :Product .
@@ -121,18 +137,39 @@
     rdfs:domain :ProductionJob ;
     rdf:range :Machine .
 
+:hasJob a owl:ObjectProperty ;
+    rdfs:domain :Machine ;
+    rdf:range :ProductionJob ;
+    owl:inverseOf :assignedTo .
 
 # SENSORS
 :monitors a owl:ObjectProperty ;
     rdfs:domain :Sensor ;
     rdfs:range :Machine .
 
+:hasSensor a owl:ObjectProperty ;
+    rdfs:domain :Machine ;
+    rdfs:range :Sensor ;
+    owl:inverseOf :monitors .
 
+# SensorObservations
+:observedBy a owl:ObjectProperty ;
+    rdfs:domain :SensorObservation ;
+    rdfs:range :Sensor .
+
+:observes a owl:ObjectProperty ;
+    rdfs:domain :SensorObservation ;
+    rdfs:range :Machine .
+
+:observedValue a owl:DatatypeProperty ;
+    rdfs:domain :SensorObservation ;
+    rdfs:range xsd:string .
+
+:observedProperty a owl:DatatypeProperty ;
+    rdfs:domain :SensorObservation ;
+    rdfs:range xsd:string .
 
 # Individuals
-:ProductA a :Product .
-:ProductB a :Product .
-:ProductC a :Product .
 
 :Sensor1 a :Sensor .
 :Sensor2 a :Sensor .
@@ -171,3 +208,4 @@
 :Waiting a :ProductionJobState .
 :Processing a :ProductionJobState .
 :Completed a :ProductionJobState .
+:ProductA1 a :ProductA .
