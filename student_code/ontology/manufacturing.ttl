@@ -23,6 +23,7 @@
 
 # This is a sequence of steps
 # that when done compltes a product
+# Current operation
 :ProductionJob a owl:Class .
 
 :Workstation a owl:Class .
@@ -36,14 +37,14 @@
     owl:hasValue :Drilling
     ] .
 
-:MultiPurposeMachine a owl:Class ;
+:MillingMachine a owl:Class ;
     rdfs:subClassOf :Machine ,
     [ a owl:Restriction ;
     owl:onProperty :canPerformOperation ;
     owl:hasValue :Drilling
     ] .
 
-:MillingMachine a owl:Class ;
+:MultiPurposeMachine a owl:Class ;
     rdfs:subClassOf :Machine ,
     [ a owl:Restriction ;
     owl:onProperty :canPerformOperation ;
@@ -81,16 +82,21 @@
 
 
 # ObjectProperties
-:machineState a owl:ObjectProperty ;
+:hasState a owl:ObjectProperty ;
     rdfs:domain :Machine ;
     rdfs:range :MachineState .
 
-# TODO maybe have inverse?
+
 # Workstations have machines
 :hasMachine a owl:ObjectProperty ;
     rdfs:domain :Workstation ;
-    rdfs:range :Machine .
+    rdfs:range :Machine ;
+    owl:inverseOf :hasWorkstation .
 
+# Machines belong to workstations
+:hasWorkstation a owl:ObjectProperty ;
+    rdfs:domain :Machine ;
+    rdfs:range :Workstation .
 
 # machine can do a task
 :canPerformOperation a owl:ObjectProperty ;
@@ -98,19 +104,28 @@
     rdfs:range :Operation .
 
 
-:productionJobState a owl:ObjectProperty ;
+#PRODUCTION JOB
+:hasJobState a owl:ObjectProperty ;
     rdfs:domain :ProductionJob ;
     rdfs:range :ProductionJobState.
 
-:finishedProduct a owl:ObjectProperty ;
+:producesProduct a owl:ObjectProperty ;
     rdfs:domain :ProductionJob ;
-    rdfs:rage :Product .
+    rdfs:range :Product .
+
+:requiredOperation a owl:ObjectProperty ;
+    rdfs:domain :ProductionJob ;
+    rdfs:range :Operation .
+
+:assignedTo a owl:ObjectProperty ;
+    rdfs:domain :ProductionJob ;
+    rdf:range :Machine .
 
 
-:currentOperation a owl:ObjectProperty ;
-    rdfs:domain :Operation ;
-    rdfs:rage :Operation .
-
+# SENSORS
+:monitors a owl:ObjectProperty ;
+    rdfs:domain :Sensor ;
+    rdfs:range :Machine .
 
 
 
@@ -156,13 +171,3 @@
 :Waiting a :ProductionJobState .
 :Processing a :ProductionJobState .
 :Completed a :ProductionJobState .
-
-
-# test job
-# TODO model the 
-
-:Job1 a :ProductionJob ;
-    :productionJobState :Waiting ;
-    :finishedProduct :ProductA .
-
-
