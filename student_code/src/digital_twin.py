@@ -5,7 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Iterable
 
-from rdflib import Graph, Namespace
+import json
+
+from rdflib import Graph, Namespace, RDF, Literal
 
 from student_code.provided.kg_to_asp import asp_name, graph_to_asp
 from student_code.provided.owl_reasoner import run_owl_reasoner
@@ -26,15 +28,72 @@ class DigitalTwin:
         """Update the RDF graph from the latest simulator state.
 
         TODO Task 3:
-        - rebuild the graph from the ontology and current asserted facts;
-        - preserve observation history if desired;
-        - represent current machine states without retaining stale states;
-        - represent products and production jobs;
-        - represent next and completed operations and current assignments;
-        - translate sensor observations into RDF individuals;
-        - invoke self.reason() after the explicit graph is complete.
+        - rebuild the graph from the ontology and current asserted facts; +
+        - preserve observation history if desired; - 
+        - represent current machine states without retaining stale states; +
+        - represent products and production jobs; +
+        - represent next and completed operations and current assignments; 
+        - translate sensor observations into RDF individuals; + 
+        - invoke self.reason() after the explicit graph is complete. +
         """
-        raise NotImplementedError("Implement Task 3 in DigitalTwin.update()")
+
+        self.graph.parse(self.ontology_path, format="turtle")
+
+        # Updating machines
+        for key in snapshot['machines']:
+            value = snapshot['machines'][key]
+            m = EX[value["id"]]
+            self.remember(m)
+            # its already defined as type machine in ontology
+
+            print("setting sensor", value['sensor'])
+            self.graph.add((m, EX.hasSensor, EX[value['sensor']]))
+            print("setting state", value['state'])
+            self.graph.add((m, EX.hasState, EX[value['state']]))
+
+            # skipping workstation and type because they are set in the ontology
+            if value['job']:
+                print("setting job", value['job'])
+                self.graph.add((m, EX.currentJob, EX[value['job']]))
+                
+        for key in snapshot['products']:
+            value = snapshot['products'][key]
+            m = EX[value['id']]
+            self.remeber(m)
+            self.graph.add((m, RDF.type, EX[value["product_type"]]))
+            
+        for key in snapshot['jobs']:
+            value = snapshot['jobs'][key]
+            m = EX[value['id']]
+            self.remember(m)
+            self.graph.add((m, RDF.type, EX.ProductionJob))
+            self.graph.add((m, EX.producesProduct, EX[value['product']]))
+            self.graph.add((m, EX.hasJobState, EX[value['state']]))
+            self.graph.add((m, EX.requiredOperation, EX[value['next_operation']]))
+
+            if value["assigned_machine"]:
+                self.graph.add((m, EX.assignedTo, EX[value['assigned_machine']]))
+            
+
+        for ob in observations:
+            if ob["type"] != "SensorObservation":
+                continue
+
+            sb = EX[f"SensorObservation-{self.observation_counter}"]
+            self.observation_counter += 1
+            self.remember(sb)
+
+            self.graph.add((sb, EX.observedAt, Literal(ob['tick'])))
+            self.graph.add((sb, EX.observedBy, EX[ob['sensor']]))
+            self.graph.add((sb, EX.observes, EX[ob['observes']]))
+            self.graph.add((sb, EX.observedProperty, Literal(ob['property'])))
+            self.graph.add((sb, EX.observedValue, Literal(ob['value'])))
+
+
+            
+
+
+        self.reason()
 
     def reason(self) -> None:
         """Materialize OWL 2 RL over the current asserted graph."""

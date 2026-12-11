@@ -169,6 +169,12 @@
     rdfs:domain :SensorObservation ;
     rdfs:range xsd:string .
 
+# the tick
+:observedAt a owl:DataTypeProperty ;
+    rdfs:domain :SensorObservation ;
+    rdfs:range xsd:integer .
+
+
 # Individuals
 
 :Sensor1 a :Sensor .
