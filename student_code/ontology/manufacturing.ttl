@@ -86,11 +86,6 @@
 :SensorObservation a owl:Class ;
     rdfs:subClassOf :Observation .
 
-
-:MachineState a owl:Class .
-:ProductionJobState a owl:Class .
-
-
 # ObjectProperties
 :hasState a owl:DatatypeProperty ;
     rdfs:domain :Machine ;
@@ -115,9 +110,9 @@
 
 
 #PRODUCTION JOB
-:hasJobState a owl:ObjectProperty ;
+:hasJobState a owl:DatatypeProperty ;
     rdfs:domain :ProductionJob ;
-    rdfs:range :ProductionJobState.
+    rdfs:range xsd:string .
 
 
 :producesProduct a owl:ObjectProperty ;
@@ -125,6 +120,14 @@
     rdfs:range :Product .
 
 :requiredOperation a owl:ObjectProperty ;
+    rdfs:domain :ProductionJob ;
+    rdfs:range :Operation .
+
+:nextOperation a owl:ObjectProperty ;
+    rdfs:domain :ProductionJob ;
+    rdfs:range :Operation .
+
+:completedOperation a owl:ObjectProperty ;
     rdfs:domain :ProductionJob ;
     rdfs:range :Operation .
 
@@ -202,10 +205,3 @@
 :Assembly a :Operation .
 :Inspection a :Operation .
 
-:Idle a :MachineState .
-:Processing a :MachineState .
-:Unavailable a :MachineState .
-
-:Waiting a :ProductionJobState .
-:Processing a :ProductionJobState .
-:Completed a :ProductionJobState .

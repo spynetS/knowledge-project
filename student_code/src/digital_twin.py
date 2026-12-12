@@ -32,18 +32,17 @@ class DigitalTwin:
         - preserve observation history if desired; - 
         - represent current machine states without retaining stale states; +
         - represent products and production jobs; +
-        - represent next and completed operations and current assignments; 
         - translate sensor observations into RDF individuals; + 
         - invoke self.reason() after the explicit graph is complete. +
         """
-
+        self.graph = Graph()
         self.graph.parse(self.ontology_path, format="turtle")
 
         # Updating machines
         for key in snapshot['machines']:
             value = snapshot['machines'][key]
             m = EX[value["id"]]
-            self.remember(m)
+            self.remember(value["id"])
             # its already defined as type machine in ontology
 
             print("setting sensor", value['sensor'])
@@ -59,7 +58,7 @@ class DigitalTwin:
         for key in snapshot['products']:
             value = snapshot['products'][key]
             m = EX[value['id']]
-            self.remember(m)
+            self.remember(value["id"])
             self.graph.add((m, RDF.type, EX[value["product_type"]]))
             
         for key in snapshot['jobs']:
@@ -68,8 +67,13 @@ class DigitalTwin:
             self.remember(m)
             self.graph.add((m, RDF.type, EX.ProductionJob))
             self.graph.add((m, EX.producesProduct, EX[value['product']]))
-            self.graph.add((m, EX.hasJobState, EX[value['state']]))
-            self.graph.add((m, EX.requiredOperation, EX[value['next_operation']]))
+            self.graph.add((m, EX.hasJobState, Literal(value['state'])))
+            self.graph.add((m, EX.nextOperation, EX[value['next_operation']]))
+
+            for op in value['completed_operations']:
+                self.graph.add((m, EX.completedOperation, EX[value['completed_operation']]))
+
+
 
             if value["assigned_machine"]:
                 self.graph.add((m, EX.assignedTo, EX[value['assigned_machine']]))
@@ -78,20 +82,16 @@ class DigitalTwin:
         for ob in observations:
             if ob["type"] != "SensorObservation":
                 continue
-
-            sb = EX[f"SensorObservation-{self.observation_counter}"]
+            id = f"SensorObservation-{ob['tick']}-{ob['sensor']}"
+            sb = EX[id]
             self.observation_counter += 1
-            self.remember(sb)
+            self.remember(id)
 
             self.graph.add((sb, EX.observedAt, Literal(ob['tick'])))
             self.graph.add((sb, EX.observedBy, EX[ob['sensor']]))
             self.graph.add((sb, EX.observes, EX[ob['observes']]))
             self.graph.add((sb, EX.observedProperty, Literal(ob['property'])))
             self.graph.add((sb, EX.observedValue, Literal(ob['value'])))
-
-
-            
-
 
         self.reason()
 

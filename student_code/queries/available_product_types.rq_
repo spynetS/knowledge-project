@@ -1,0 +1,8 @@
+PREFIX : <https://example.org/krr-manufacturing#>
+
+
+SELECT ?product_type
+WHERE {
+  ?product_type a :Product ;
+}
+ORDER BY ?product_type

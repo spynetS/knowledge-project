@@ -5,9 +5,6 @@ SELECT DISTINCT ?product
 WHERE {
     ?job a :ProductionJob ;
          :producesProduct ?product ;
-         :requiredOperation ?operation .
-
-    ?machine a :Machine ;
-             :hasState :Idle ;
-             :canPerformOperation ?operation .
+         :nextOperation ?operation ;
+         :hasJobState "Proccessing".
 }
