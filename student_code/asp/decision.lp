@@ -1,5 +1,3 @@
-% TODO Task 6: implement production-job assignment.
-
 % Derive available machines.
 
 available(M) :- machine(M), machine_state(M, idle).

@@ -11,6 +11,7 @@ def run_owl_reasoner(graph: Graph) -> Graph:
     previously expanded graph would retain conclusions from outdated facts.
     """
     result = Graph()
+
     # Preserve readable namespace prefixes when the result is serialized.
     for prefix, namespace in graph.namespaces():
         result.bind(prefix, namespace)

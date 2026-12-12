@@ -13,9 +13,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from rdflib import Graph, Namespace
+from rdflib import Graph, Namespace, RDF
 
-# Change this namespace if your ontology uses a different base IRI.
 EX = Namespace("https://example.org/krr-manufacturing#")
 
 
@@ -40,9 +39,33 @@ def graph_to_asp(graph: Graph) -> str:
         machine_name = asp_name(local_name(machine))
         operation_name = asp_name(local_name(operation))
         facts.add(f"capable({machine_name},{operation_name}).")
+    
+    for machine in graph.subjects(RDF.type, EX.Machine):
+        machine_name = asp_name(local_name(machine))
+        facts.add(f"machine({machine_name}).")
 
-    # TODO Task 5: export the current machine and job information needed by
-    # your ASP rules. Choose mappings consistent with your ontology and rules.
-    # Include enough knowledge to determine readiness and valid assignments.
+    for machine, literal in graph.subject_objects(EX.hasState):
+        machine_name = asp_name(local_name(machine))
+        literal_name = asp_name(str(literal))
+        facts.add(f"machine_state({machine_name},{literal_name}).")
+    
+    for job in graph.subjects(RDF.type, EX.ProductionJob):
+        job_name = asp_name(local_name(job))
+        facts.add(f"job({job_name}).")
+
+    for job, state in graph.subject_objects(EX.hasJobState):
+        job_name = asp_name(local_name(job))
+        state_name = asp_name(local_name(state))
+        facts.add(f"job_state({job_name},{state_name}).")
+    
+    for job, operation in graph.subject_objects(EX.nextOperation):
+        job_name = asp_name(local_name(job))
+        operation_name = asp_name(local_name(operation))
+        facts.add(f"next_op({job_name},{operation_name}).")
+
+    for job, operation in graph.subject_objects(EX.completedOperation):
+        job_name = asp_name(local_name(job))
+        operation_name = asp_name(local_name(operation))
+        facts.add(f"completed_op({job_name},{operation_name}).")
 
     return "\n".join(sorted(facts)) + "\n"
