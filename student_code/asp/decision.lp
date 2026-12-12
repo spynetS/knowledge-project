@@ -2,18 +2,32 @@
 
 % Derive available machines.
 
+available(M) :- machine(M), machine_state(M, idle).
+
 % Derive ready production jobs.
+
+ready_job(J) :- job(J), job_state(J, waiting), next_op(J, Op). 
 
 % Derive suitable job-machine pairs using capable/2.
 
+suitable(J, M) :- ready_job(J), available(M), next_op(J, Op), capable(M, Op).
+
 % Add a choice rule for alternative assignments.
 
+{ assign(J,M) } :- suitable(J,M).
+
 % Add integrity constraints:
+
 % - one machine per job;
+:- machine(M1), machine(M2), M1 != M2, assign(J, M1), assign(J, M2).
+
 % - one job per machine;
+:- job(J1), job(J2), machine(M), J1 != J2, assign(J1, M), assign(J2, M).
+
 % - only suitable and available machines may be selected.
 
 % Optional: optimize the number or quality of assignments.
+#maximize { 1,J,M : assign(J,M) }.
 
 #show available/1.
 #show ready_job/1.
